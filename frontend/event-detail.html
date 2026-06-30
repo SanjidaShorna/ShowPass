@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>ShowPass — Event Detail</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d0d0d; --surface: #161616; --surface2: #1f1f1f;
+            --border: #2a2a2a; --accent: #e8ff47; --text: #f0f0f0;
+            --muted: #888; --radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; }
+        h1,h2,h3,h4,nav,button,.tag,.price-value { font-family: 'Space Grotesk', sans-serif; }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 40px; border-bottom: 1px solid var(--border);
+            position: sticky; top: 0;
+            background: rgba(13,13,13,0.95); backdrop-filter: blur(10px); z-index: 100;
+        }
+
+        .logo { font-size: 22px; font-weight: 700; }
+        .logo span { color: var(--accent); }
+        .logo a { text-decoration: none; color: inherit; }
+
+        .btn { padding: 9px 20px; border-radius: 8px; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-primary { background: var(--accent); color: #000; }
+        .btn-primary:hover { background: #d4eb2e; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px; }
+
+        .back-link { color: var(--muted); text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 32px; }
+        .back-link:hover { color: var(--text); }
+
+        .event-layout { display: grid; grid-template-columns: 1fr 360px; gap: 32px; }
+
+        @media (max-width: 768px) { .event-layout { grid-template-columns: 1fr; } }
+
+        /* LEFT */
+        .event-banner {
+            width: 100%; height: 260px; background: var(--surface2);
+            border-radius: var(--radius); display: flex; align-items: center;
+            justify-content: center; font-size: 80px; margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .event-tags { display: flex; gap: 8px; margin-bottom: 16px; }
+        .tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 3px 10px; border-radius: 100px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }
+        .tag.concert { background: #1a1a3e; color: #7b9cff; border-color: #2a2a5e; }
+        .tag.food_fest { background: #1e2a0a; color: #8bc34a; border-color: #2e3a1a; }
+        .tag.comedy { background: #2a1a00; color: #ffb300; border-color: #3a2a10; }
+        .tag.sports { background: #1a2a1a; color: #4caf50; border-color: #2a3a2a; }
+
+        .event-title { font-size: 32px; font-weight: 700; letter-spacing: -1px; margin-bottom: 16px; line-height: 1.2; }
+        .event-meta { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+        .meta-row { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+        .meta-row strong { color: var(--text); }
+
+        .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 12px; }
+
+        .description { color: var(--muted); line-height: 1.8; font-size: 15px; }
+
+        /* RIGHT — BOOKING PANEL */
+        .booking-panel {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 24px; position: sticky; top: 100px; height: fit-content;
+        }
+
+        .booking-panel h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+
+        .tier-card {
+            border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+            margin-bottom: 12px; cursor: pointer; transition: all 0.2s;
+        }
+
+        .tier-card:hover { border-color: var(--accent); }
+        .tier-card.selected { border-color: var(--accent); background: rgba(232,255,71,0.04); }
+        .tier-card.sold-out { opacity: 0.5; cursor: not-allowed; }
+
+        .tier-header { display: flex; justify-content: space-between; align-items: center; }
+        .tier-name { font-weight: 600; font-size: 15px; }
+        .tier-price { font-weight: 700; color: var(--accent); font-size: 17px; }
+        .tier-seats { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .tier-desc { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+        .qty-row { display: flex; align-items: center; justify-content: space-between; margin: 16px 0; }
+        .qty-label { font-size: 14px; color: var(--muted); }
+        .qty-controls { display: flex; align-items: center; gap: 12px; }
+        .qty-btn { width: 32px; height: 32px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .qty-btn:hover { border-color: var(--accent); }
+        .qty-display { font-weight: 700; font-size: 16px; min-width: 20px; text-align: center; }
+
+        .total-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid var(--border); margin-top: 4px; }
+        .total-label { font-size: 14px; color: var(--muted); }
+        .total-amount { font-size: 22px; font-weight: 700; color: var(--accent); }
+
+        .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+        .alert.error { background: #2a0d0d; border: 1px solid #5a1d1d; color: #ff7070; }
+        .alert.success { background: #0d2a0d; border: 1px solid #1d5a1d; color: #70ff70; }
+        .alert.info { background: #0d1a2a; border: 1px solid #1d3a5a; color: #70b0ff; }
+
+        /* PAYMENT MODAL */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-overlay.open { display: flex; }
+        .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 36px; width: 100%; max-width: 420px; position: relative; }
+        .modal h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+        .modal p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+        .modal-close { position: absolute; top: 16px; right: 16px; background: var(--surface2); border: none; color: var(--muted); width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+        .payment-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .payment-method { padding: 12px; border: 1px solid var(--border); border-radius: 8px; text-align: center; cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+        .payment-method:hover, .payment-method.selected { border-color: var(--accent); color: var(--accent); }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-family: 'Space Grotesk', sans-serif; font-weight: 500; }
+        .form-group input { width: 100%; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; }
+        .form-group input:focus { outline: none; border-color: var(--accent); }
+
+        .qr-display { text-align: center; padding: 20px 0; }
+        .qr-display img { width: 200px; height: 200px; border-radius: 8px; border: 2px solid var(--accent); }
+        .qr-display p { margin-top: 12px; color: var(--muted); font-size: 13px; }
+
+        .loading { text-align: center; padding: 40px; color: var(--muted); }
+        .spinner { width: 28px; height: 28px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo"><a href="index.html">Show<span>Pass</span></a></div>
+    <div style="display:flex;gap:10px;align-items:center;">
+        <a href="my-tickets.html" class="btn btn-ghost" style="font-size:13px;" id="myTicketsBtn">My Tickets</a>
+        <span id="navUser" style="font-family:'Space Grotesk',sans-serif;font-size:14px;color:var(--muted);"></span>
+    </div>
+</nav>
+
+<div class="container">
+    <a href="index.html" class="back-link">← Back to Events</a>
+
+    <div id="pageContent">
+        <div class="loading"><div class="spinner"></div>Loading event...</div>
+    </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closePaymentModal()">✕</button>
+        <div id="paymentStep1">
+            <h2>Complete Payment</h2>
+            <p id="paymentSummary">Booking summary here</p>
+            <div id="payAlert"></div>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Select payment method:</p>
+            <div class="payment-methods">
+                <div class="payment-method selected" onclick="selectMethod('bkash', this)">📱 bKash</div>
+                <div class="payment-method" onclick="selectMethod('nagad', this)">💚 Nagad</div>
+                <div class="payment-method" onclick="selectMethod('card', this)">💳 Card</div>
+                <div class="payment-method" onclick="selectMethod('cash', this)">💵 Cash</div>
+            </div>
+            <div class="form-group">
+                <label>Transaction Reference (optional for simulation)</label>
+                <input type="text" id="txRef" placeholder="e.g. BK2412345">
+            </div>
+            <button class="btn btn-primary" style="width:100%;padding:12px;" onclick="confirmPayment()">Confirm Payment →</button>
+        </div>
+
+        <div id="paymentStep2" style="display:none">
+            <h2>🎉 Booking Confirmed!</h2>
+            <p>Your ticket QR code is ready. Show this at the venue entrance.</p>
+            <div class="qr-display">
+                <img id="qrImage" src="" alt="QR Ticket">
+                <p>Scan at entry gate · Valid once only</p>
+            </div>
+            <a href="my-tickets.html" class="btn btn-primary" style="display:block;text-align:center;padding:12px;text-decoration:none;">View All My Tickets</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:5000/api';
+    const params = new URLSearchParams(location.search);
+    const eventId = params.get('id');
+
+    let selectedTier = null;
+    let quantity = 1;
+    let currentBookingId = null;
+    let selectedMethod = 'bkash';
+
+    const getToken = () => localStorage.getItem('sp_token');
+    const getUser = () => JSON.parse(localStorage.getItem('sp_user') || 'null');
+
+    function initNav() {
+        const user = getUser();
+        if (user) document.getElementById('navUser').textContent = `👤 ${user.name.split(' ')[0]}`;
+    }
+
+    async function loadEvent() {
+        if (!eventId) {
+            document.getElementById('pageContent').innerHTML = '<p style="color:var(--muted)">No event ID provided.</p>';
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/events/${eventId}`);
+            const data = await res.json();
+            if (!data.success) throw new Error('Not found');
+            renderEvent(data.data);
+        } catch {
+            document.getElementById('pageContent').innerHTML = '<p style="color:#ff7070">Event not found or server is offline.</p>';
+        }
+    }
+
+    function renderEvent(event) {
+        const typeEmoji = { concert: '🎵', food_fest: '🍔', comedy: '😂', sports: '⚽', other: '🎪' };
+        const date = new Date(event.event_date);
+        const dateStr = date.toLocaleDateString('en-BD', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+        const timeStr = date.toLocaleTimeString('en-BD', { hour:'2-digit', minute:'2-digit' });
+
+        const tiersHTML = (event.tiers || []).length === 0
+            ? '<p style="color:var(--muted);font-size:14px;">No ticket tiers added yet.</p>'
+            : event.tiers.map(t => `
+                <div class="tier-card ${t.seats_remaining === 0 ? 'sold-out' : ''}" id="tier-${t.id}"
+                     onclick="${t.seats_remaining > 0 ? `selectTier('${t.id}', ${t.price})` : ''}">
+                    <div class="tier-header">
+                        <span class="tier-name">${t.name}</span>
+                        <span class="tier-price">৳${parseFloat(t.price).toLocaleString()}</span>
+                    </div>
+                    <div class="tier-seats">${t.seats_remaining === 0 ? '🚫 Sold Out' : `${t.seats_remaining} seats remaining`}</div>
+                    ${t.description ? `<div class="tier-desc">${t.description}</div>` : ''}
+                </div>`).join('');
+
+        document.getElementById('pageContent').innerHTML = `
+            <div class="event-layout">
+                <div class="event-left">
+                    <div class="event-banner">${typeEmoji[event.type] || '🎪'}</div>
+                    <div class="event-tags">
+                        <span class="tag ${event.type}">${event.type.replace('_',' ')}</span>
+                        <span class="tag">${event.city}</span>
+                        <span class="tag">${event.status}</span>
+                    </div>
+                    <h1 class="event-title">${event.title}</h1>
+                    <div class="event-meta">
+                        <div class="meta-row">📅 <strong>${dateStr} · ${timeStr}</strong></div>
+                        <div class="meta-row">📍 <strong>${event.venue}, ${event.city}</strong></div>
+                        <div class="meta-row">🎤 <strong>Organized by ${event.organizer_name || 'ShowPass'}</strong></div>
+                    </div>
+                    <div class="section-label">About this event</div>
+                    <p class="description">${event.description || 'No description provided.'}</p>
+                </div>
+
+                <div>
+                    <div class="booking-panel">
+                        <h3>Select Tickets</h3>
+                        <div id="alertBox"></div>
+                        ${tiersHTML}
+                        <div class="qty-row">
+                            <span class="qty-label">Quantity</span>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                                <span class="qty-display" id="qtyDisplay">1</span>
+                                <button class="qty-btn" onclick="changeQty(1)">+</button>
+                            </div>
+                        </div>
+                        <div class="total-row">
+                            <span class="total-label">Total</span>
+                            <span class="total-amount" id="totalAmount">৳ 0</span>
+                        </div>
+                        <button class="btn btn-primary" style="width:100%;padding:13px;margin-top:8px;font-size:15px;" onclick="bookNow()">
+                            Book Now →
+                        </button>
+                        <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;">
+                            Held for 10 min · Secure simulated payment
+                        </p>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function selectTier(tierId, price) {
+        document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('selected'));
+        document.getElementById(`tier-${tierId}`).classList.add('selected');
+        selectedTier = { id: tierId, price };
+        updateTotal();
+    }
+
+    function changeQty(delta) {
+        quantity = Math.max(1, Math.min(5, quantity + delta));
+        document.getElementById('qtyDisplay').textContent = quantity;
+        updateTotal();
+    }
+
+    function updateTotal() {
+        const total = selectedTier ? selectedTier.price * quantity : 0;
+        document.getElementById('totalAmount').textContent = `৳ ${total.toLocaleString()}`;
+    }
+
+    async function bookNow() {
+        const user = getUser();
+        const token = getToken();
+
+        if (!user || !token) {
+            showAlert('Please login first to book tickets.', 'error');
+            return;
+        }
+
+        if (user.role !== 'attendee') {
+            showAlert('Only attendees can book tickets.', 'error');
+            return;
+        }
+
+        if (!selectedTier) {
+            showAlert('Please select a ticket tier.', 'error');
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/bookings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ event_id: eventId, tier_id: selectedTier.id, quantity })
+            });
+            const data = await res.json();
+
+            if (!data.success) return showAlert(data.message, 'error');
+
+            currentBookingId = data.data.booking_id;
+            document.getElementById('paymentSummary').textContent =
+                `${quantity} × ${data.data.tier.name} — Total: ৳${data.data.total_amount.toLocaleString()}`;
+            openPaymentModal();
+
+        } catch { showAlert('Could not connect to server.', 'error'); }
+    }
+
+    function showAlert(msg, type) {
+        const box = document.getElementById('alertBox');
+        if (!box) return;
+        box.innerHTML = `<div class="alert ${type}">${msg}</div>`;
+    }
+
+    function selectMethod(method, el) {
+        document.querySelectorAll('.payment-method').forEach(e => e.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedMethod = method;
+    }
+
+    function openPaymentModal() {
+        document.getElementById('paymentModal').classList.add('open');
+        document.getElementById('paymentStep1').style.display = 'block';
+        document.getElementById('paymentStep2').style.display = 'none';
+    }
+
+    function closePaymentModal() {
+        document.getElementById('paymentModal').classList.remove('open');
+    }
+
+    async function confirmPayment() {
+        const txRef = document.getElementById('txRef').value;
+        const token = getToken();
+        const alertEl = document.getElementById('payAlert');
+
+        try {
+            const res = await fetch(`${API}/bookings/${currentBookingId}/pay`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ method: selectedMethod, transaction_ref: txRef })
+            });
+            const data = await res.json();
+
+            if (!data.success) {
+                alertEl.innerHTML = `<div class="alert error">${data.message}</div>`;
+                return;
+            }
+
+            document.getElementById('qrImage').src = data.data.qr_image;
+            document.getElementById('paymentStep1').style.display = 'none';
+            document.getElementById('paymentStep2').style.display = 'block';
+
+        } catch {
+            alertEl.innerHTML = `<div class="alert error">Payment failed. Try again.</div>`;
+        }
+    }
+
+    initNav();
+    loadEvent();
+</script>
+</body>
+</html>
